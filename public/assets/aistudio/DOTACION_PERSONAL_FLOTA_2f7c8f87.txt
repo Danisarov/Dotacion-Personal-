@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dotacion Personal - Gestion y Edicion</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #162232;
+      --muted: #5c6b7e;
+      --line: #dce3ec;
+      --primary: #134e6f;
+      --primary-hover: #0e3a53;
+      --accent-bg: #eef5fa;
+      --edit-bg: #fff8e7;
+      --edit-border: #e5b84b;
+      --success: #1b6b46;
+      --danger: #a62639;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .app-container {
+      max-width: 100%;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #134e6f 0%, #1d6b96 100%);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      opacity: 0.92;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 20px;
+      background: var(--accent-bg);
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: #fff;
+      border: 1px solid #c9d9e8;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: #fafbfd;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1 1 520px;
+    }
+
+    input[type="text"], select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #c5d0de;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(19, 78, 111, 0.14);
+    }
+
+    .search-input {
+      min-width: 240px;
+      flex: 1 1 240px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid #c5d0de;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f0f4f8;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-danger {
+      color: var(--danger);
+      border-color: #e6b8c0;
+      background: #fff8f9;
+    }
+
+    button.btn-danger:hover {
+      background: #fdecef;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+    }
+
+    .icon-btn:hover {
+      background: var(--edit-bg);
+      border-color: var(--edit-border);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.save-btn {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .icon-btn.cancel-btn {
+      background: #fff;
+      border-color: #cbd5e1;
+      color: var(--muted);
+    }
+
+    .scroll-hint-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .h-scroll-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .h-scroll-btn {
+      height: 28px;
+      padding: 0 9px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .table-scroll-container {
+      width: 100%;
+      max-height: 76vh;
+      overflow-x: auto;
+      overflow-y: auto;
+      scrollbar-width: auto;
+      scrollbar-color: #4c7a96 #e2e8f0;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table-scroll-container::-webkit-scrollbar {
+      height: 14px;
+      width: 12px;
+    }
+
+    .table-scroll-container::-webkit-scrollbar-track {
+      background: #e6ecf2;
+      border-radius: 8px;
+    }
+
+    .table-scroll-container::-webkit-scrollbar-thumb {
+      background: #3d6b88;
+      border-radius: 8px;
+      border: 2px solid #e6ecf2;
+    }
+
+    .table-scroll-container::-webkit-scrollbar-thumb:hover {
+      background: #134e6f;
+    }
+
+    table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: #eef2f6;
+      color: #243447;
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 2px solid #cfd8e3;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #e8edf3;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fcfdff;
+    }
+
+    tbody tr:hover {
+      background: #f3f8fc;
+    }
+
+    tbody tr.editing-row {
+      background: var(--edit-bg) !important;
+    }
+
+    .cell-input {
+      width: 100%;
+      min-width: 110px;
+      height: 30px !important;
+      padding: 0 8px !important;
+      font-size: 0.83rem !important;
+      border: 1px solid #b5942d !important;
+      background: #fff !important;
+    }
+
+    .badge-code {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e6f0f7;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .badge-cargo-code {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.78rem;
+      border: 1px solid #dbe2ea;
+    }
+
+    .modified-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d97706;
+      margin-left: 6px;
+    }
+
+    .footer {
+      padding: 11px 20px;
+      background: #fafbfd;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <div>
+        <h1>Dotacion Personal - Gestion y Edicion</h1>
+        <p>Todo el personal visible en una sola página con desplazamiento horizontal y edición directa con ícono de lápiz</p>
+      </div>
+      <div class="pill" id="modifiedCounter">0 registros editados</div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-pills">
+        <span class="pill" id="totalCountPill">Total dotación: 0</span>
+        <span class="pill" id="filteredCountPill">Mostrando: 0</span>
+        <span class="pill" id="ccCountPill">Centros de costo: 0</span>
+      </div>
+      <div style="font-size:0.78rem; color:var(--muted);">
+        Haz clic en <strong>✏️</strong> en cualquier fila para editar RUT, Nombre, Cód. CC, Centro de Costo, Cód. Cargo o Cargo.
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters">
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar por RUT, nombre, código CC, centro de costo o cargo..." />
+        <select id="ccFilter">
+          <option value="">Todos los Centros de Costo</option>
+        </select>
+        <select id="cargoFilter">
+          <option value="">Todos los Cargos</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-primary" onclick="exportCSV()">⬇️ Descargar CSV editado</button>
+        <button type="button" onclick="exportJSON()">📄 Descargar JSON</button>
+        <button type="button" class="btn-danger" onclick="resetAllChanges()">↩️ Restaurar original</button>
+      </div>
+    </div>
+
+    <div class="scroll-hint-bar">
+      <span>↔️ Usa la barra desplazadora horizontal (o rueda/desplazamiento lateral) para recorrer todas las columnas y ver todo el personal en una sola vista.</span>
+      <div class="h-scroll-controls">
+        <button type="button" class="h-scroll-btn" onclick="scrollTableHorizontally(-320)">◀ Izquierda</button>
+        <button type="button" class="h-scroll-btn" onclick="scrollTableHorizontally(320)">Derecha ▶</button>
+      </div>
+    </div>
+
+    <div class="table-scroll-container" id="tableScrollContainer">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>RUT</th>
+            <th>Nombre</th>
+            <th>Cód. CC</th>
+            <th>Centro de Costo</th>
+            <th>Cód. Cargo</th>
+            <th>Cargo</th>
+            <th style="text-align:center;">Editar</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        No se encontraron registros que coincidan con los filtros actuales.
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>Los cambios se guardan automáticamente en el navegador (localStorage) mientras trabajas en este sitio.</div>
+      <div id="statusMsg">Listo</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dotacion_personal_gestion_edicion_v1";
+    const INITIAL_DATA = [{"id": 1, "rut": "15088006-8", "nombre": "GONZALEZ SILVA CLAUDIO JESUS ANT", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8C", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 2, "rut": "7432329-4", "nombre": "AVILES VIDAL CARLOS ALEJANDRO", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "D2C", "cargo": "Piloto 1ero."}, {"id": 3, "rut": "14183608-0", "nombre": "ARZE STOBER ROBERTO JAVIER", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "D2C", "cargo": "Piloto 1ero."}, {"id": 4, "rut": "10714701-2", "nombre": "SILVA SILVA GODFREY ALDO", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "D2C", "cargo": "Piloto 1ero."}, {"id": 5, "rut": "10681638-7", "nombre": "JERALDO CERNA ALEX BERNARDO", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "F6A", "cargo": "1er. Motorista"}, {"id": 6, "rut": "6506909-1", "nombre": "OLIVARES DE LA BARRER RAFAEL ENRIQUE", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "F7C", "cargo": "2do. Motorista"}, {"id": 7, "rut": "10483251-2", "nombre": "CONEJEROS VENEGAS DANIEL ALBERTO", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "F7E", "cargo": "2do. Motorista"}, {"id": 8, "rut": "9940223-7", "nombre": "IZQUIERDO SANCHEZ RICHARD MANUEL", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G2B", "cargo": "Contramaestre"}, {"id": 9, "rut": "9532198-4", "nombre": "FUENTES ROA FRANCKLIN FABIAN", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G5B", "cargo": "Tripulante Gral.de Maquina"}, {"id": 10, "rut": "15518202-4", "nombre": "PEREIRA CISTERNA PATRICIO ALEJANDRO", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G5B", "cargo": "Tripulante Gral.de Maquina"}, {"id": 11, "rut": "10093915-0", "nombre": "RAMIREZ GALLARDO ESTEBAN AURELIO", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 12, "rut": "10676706-8", "nombre": "FIGUEROA CARRASCO PABLO SALVATORE", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 13, "rut": "12211514-3", "nombre": "RAMOS BABAROVICH JULIO PAUL", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 14, "rut": "12228984-2", "nombre": "ISLER GONZALEZ MARIO ENRIQUE", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 15, "rut": "11238008-6", "nombre": "RUBIO SANHUEZA JOSE ALEJANDRO", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 16, "rut": "17862342-7", "nombre": "URRUTIA NOVA STING ALEJANDRO", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 17, "rut": "13136695-7", "nombre": "CORRAL PINTO ALEXIS RENE", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 18, "rut": "9998117-2", "nombre": "TOLEDO REYES JUAN CARLOS", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 19, "rut": "15176030-9", "nombre": "MALDONADO SANHUEZA DAMIAN ALBERTO", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 20, "rut": "19834711-6", "nombre": "MOYA BOBADILLA WILLY HENDRIS", "codigo": "1", "centro_costo": "QUERELEMA", "cod_cargo": "U2A", "cargo": "Aspirante a Tripulante"}, {"id": 21, "rut": "10263795-K", "nombre": "DURAN CONCHA LUIS RUBEN", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "D2C", "cargo": "Piloto 1ero."}, {"id": 22, "rut": "13982997-2", "nombre": "BERNAL ISAMI FRANCISCO SIMON", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "D2C", "cargo": "Piloto 1ero."}, {"id": 23, "rut": "8100116-2", "nombre": "ABARCA OSORIO LAUTARO VICTOR", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "F6A", "cargo": "1er. Motorista"}, {"id": 24, "rut": "12013905-3", "nombre": "CUBILLO JARA CARLOS RUBEN", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "F6C", "cargo": "1er. Motorista"}, {"id": 25, "rut": "7666276-2", "nombre": "JARA PADILLA MANUEL HERNAN", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "F7E", "cargo": "2do. Motorista"}, {"id": 26, "rut": "10889574-8", "nombre": "SUFRAY MARTINEZ MARIO EUSEBIO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G2B", "cargo": "Contramaestre"}, {"id": 27, "rut": "8100720-9", "nombre": "ACUÑA RUIZ LORENZO EDUARDO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G5B", "cargo": "Tripulante Gral.de Maquina"}, {"id": 28, "rut": "8354649-2", "nombre": "URRUTIA JARA SERGIO ALEJANDRO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G5B", "cargo": "Tripulante Gral.de Maquina"}, {"id": 29, "rut": "11986649-9", "nombre": "ARRIAGADA RIVAS EDINSON LUIS", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G5B", "cargo": "Tripulante Gral.de Maquina"}, {"id": 30, "rut": "7757259-7", "nombre": "HERRERA VERGARA JUAN CARLOS", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 31, "rut": "9033080-2", "nombre": "BERNAL GARAY FRANCISCO JAVIER", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 32, "rut": "10500457-5", "nombre": "SILVA SILVA ALBERTO ERNESTO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 33, "rut": "10839475-7", "nombre": "GOMEZ VASQUEZ HECTOR MANUEL", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 34, "rut": "10951996-0", "nombre": "VILLARROEL SOTO LEONIDAS ANTONIO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 35, "rut": "11497535-4", "nombre": "PARRA SAEZ HUGO EDUARDO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 36, "rut": "12380575-5", "nombre": "NAVARRETE PEÑAILILLO JAIME RODRIGO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 37, "rut": "14404340-5", "nombre": "MOLINA PROVOSTE SIXTO ANTONIO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 38, "rut": "15648509-8", "nombre": "SUAREZ SUAREZ WILSON", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 39, "rut": "18230356-9", "nombre": "ABURTO VEGA ROBERTO CARLOS", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 40, "rut": "13136001-0", "nombre": "CID SUAREZ ALEX RODRIGO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 41, "rut": "12548808-0", "nombre": "LUENGO VALDEBENITO KLAUS MEDARDO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8C", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 42, "rut": "18068832-3", "nombre": "ARANGUIZ ROZAS RIGOBERTO ALEJANDRO", "codigo": "10", "centro_costo": "VICHUQUEN II", "cod_cargo": "G8D", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 43, "rut": "12100559-K", "nombre": "NUÑEZ MONSALVE LUIS HUMBERTO", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "F6D", "cargo": "1er. Motorista"}, {"id": 44, "rut": "12701767-0", "nombre": "FLORES BASCUR LUIS MARCELO", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "F7G", "cargo": "2do. Motorista"}, {"id": 45, "rut": "20514218-5", "nombre": "DE LA ROSA PEREZ KEVIN RODRIGO", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "F7G", "cargo": "2do. Motorista"}, {"id": 46, "rut": "17716753-3", "nombre": "BECERRA CASTILLO CRISTOPHER LUIS", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "G5C", "cargo": "Tripulante Gral.de Maquina"}, {"id": 47, "rut": "17224466-1", "nombre": "MORALES REYES FABIAN ALEXIS", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "G5C", "cargo": "Tripulante Gral.de Maquina"}, {"id": 48, "rut": "17841933-1", "nombre": "OYARZUA VALDERAS RODRIGO ALEJANDRO", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "G8C", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 49, "rut": "17540819-3", "nombre": "MIRANDA GONZALEZ OCTAVIO", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "G8C", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 50, "rut": "12304029-5", "nombre": "GALINDO VEGA MANUEL ALEJANDRO", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "G8C", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 51, "rut": "17557312-7", "nombre": "VEGA BELLO JEAN PAUL", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "G8C", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 52, "rut": "13909864-1", "nombre": "ALBO LUENGO RODRIGO ANGELO", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "G8C", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 53, "rut": "12702658-0", "nombre": "RIVERA VASQUEZ MANUEL ANTONIO", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "G8C", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 54, "rut": "19532772-6", "nombre": "FELIPOS FUENTES SEBASTIAN ALBERTO", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "U2A", "cargo": "Aspirante a Tripulante"}, {"id": 55, "rut": "17843132-3", "nombre": "ROZAS FICA EDUARDO ANDRES", "codigo": "11", "centro_costo": "PANILONCO", "cod_cargo": "D4A", "cargo": "Piloto Muelle"}, {"id": 56, "rut": "14493225-0", "nombre": "ZURITA VERGARA RODRIGO MARCELO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "D2C", "cargo": "Piloto 1ero."}, {"id": 57, "rut": "11986540-9", "nombre": "ARRIAGADA MORALES JOSE LUIS", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "D2C", "cargo": "Piloto 1ero."}, {"id": 58, "rut": "10222726-3", "nombre": "TRONCOSO MARIANGEL IVAN PATRICIO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "F6A", "cargo": "1er. Motorista"}, {"id": 59, "rut": "16038155-8", "nombre": "TOLOZA MORALES PATRICIO EMILIANO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "F7G", "cargo": "2do. Motorista"}, {"id": 60, "rut": "18816060-3", "nombre": "SOTO GUZMAN KEVIN NICOLAS", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "F7G", "cargo": "2do. Motorista"}, {"id": 61, "rut": "9724069-8", "nombre": "SEPULVEDA FUENTEALBA MIGUEL ANGEL", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G2B", "cargo": "Contramaestre"}, {"id": 62, "rut": "10830389-1", "nombre": "CABEZAS ZURITA CARLOS EDUARDO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G5B", "cargo": "Tripulante Gral.de Maquina"}, {"id": 63, "rut": "11897840-4", "nombre": "ESPINOZA JARA MARCOS RODRIGO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G5B", "cargo": "Tripulante Gral.de Maquina"}, {"id": 64, "rut": "9860350-6", "nombre": "PINCHEIRA GARRIDO ADRIAN ARTEMIO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 65, "rut": "10272493-3", "nombre": "BUSTOS BADILLA JORGE ANTONIO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 66, "rut": "11960311-0", "nombre": "CABEZAS ZURITA ALONSO UBALDO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 67, "rut": "12381641-2", "nombre": "ESPERGUEL OÑATE PATRICIO OHIGGINS", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 68, "rut": "14030087-K", "nombre": "VALENZUELA ZUÑIGA PABLO IVAN", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 69, "rut": "17043138-3", "nombre": "HERNANDEZ FAUNDEZ BRYAM ALEXIS", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 70, "rut": "12604160-8", "nombre": "BALLESTEROS MOYA ALEX ALEJANDRO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 71, "rut": "18142876-7", "nombre": "DELGADO RODRIGUEZ ALVARO JOSE", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 72, "rut": "19599389-0", "nombre": "BUSTOS RODRIGUEZ ORLANDO ANTONIO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 73, "rut": "19088245-4", "nombre": "CORTES ARANGUIZ LUIS ALEJANDRO", "codigo": "24", "centro_costo": "DON MANUEL", "cod_cargo": "G8C", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 74, "rut": "10278718-8", "nombre": "AILLON CEBALLOS LUIS ALEXIS", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "G8D", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 75, "rut": "8728774-2", "nombre": "SILVA OVALLE ALEXIS MARIO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F6D", "cargo": "1er. Motorista"}, {"id": 76, "rut": "9497914-5", "nombre": "ALFARO ALCAINO RAMON EDUARDO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "A4A", "cargo": "Jefe Bahia"}, {"id": 77, "rut": "8700086-9", "nombre": "ALVEAR ORTEGA OSCAR FRANCISCO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "D1A", "cargo": "Patron de Pesca"}, {"id": 78, "rut": "20437269-1", "nombre": "HERNANDEZ NAVARRO MARCELO JESUS", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "D3D", "cargo": "Piloto 2do."}, {"id": 79, "rut": "9369983-1", "nombre": "URIBE PEREZ JOSE ALBERTO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "D4A", "cargo": "Piloto Muelle"}, {"id": 80, "rut": "10214525-9", "nombre": "SANCHEZ PEREZ JOSE LUIS", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "D4A", "cargo": "Piloto Muelle"}, {"id": 81, "rut": "11790471-7", "nombre": "HENRIQUEZ NELSON JOSE GERMAN", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "D4A", "cargo": "Piloto Muelle"}, {"id": 82, "rut": "9316806-2", "nombre": "GONZALEZ GARRIDO JUAN FRANCISCO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F1C", "cargo": "Jefe de Turno"}, {"id": 83, "rut": "16760779-9", "nombre": "DINAMARCA BARRERA SEBASTIAN AARON", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F1E", "cargo": "Jefe de Turno"}, {"id": 84, "rut": "11985999-9", "nombre": "MENDOZA SANDOVAL ALEX MARCELO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F1E", "cargo": "Jefe de Turno"}, {"id": 85, "rut": "9514619-8", "nombre": "PETIT PEÑA ROBERTO OMAR", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F1F", "cargo": "Jefe de Turno"}, {"id": 86, "rut": "7808267-4", "nombre": "LLOMPARTE CONTRERAS ALEJANDRO VALENTIN", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F6D", "cargo": "1er. Motorista"}, {"id": 87, "rut": "18828218-0", "nombre": "INOSTROZA ZAPATA GERARDO ENRIQUE", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F7G", "cargo": "2do. Motorista"}, {"id": 88, "rut": "10518497-2", "nombre": "SAAVEDRA DIAZ HECTOR PATRICIO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F9B", "cargo": "Motorista Muelle"}, {"id": 89, "rut": "16895949-4", "nombre": "HERNANDEZ ARAYA JOSE SALVADOR", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F9B", "cargo": "Motorista Muelle"}, {"id": 90, "rut": "20681002-5", "nombre": "INOSTROZA ZAPATA ABEL MAXIMILIANO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F9B", "cargo": "Motorista Muelle"}, {"id": 91, "rut": "17221985-3", "nombre": "MONSALVEZ BOBADILLA GUILLERMO EDGARDO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "F9B", "cargo": "Motorista Muelle"}, {"id": 92, "rut": "10011105-5", "nombre": "GONZALEZ SAAVEDRA RODRIGO EDUARDO", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 93, "rut": "11291263-0", "nombre": "CASTILLO PARRA MIGUEL ANGEL", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 94, "rut": "19087973-9", "nombre": "PALMA VILLARROEL JORGE ESTEBAN", "codigo": "30", "centro_costo": "SERV.BAHIA THNO", "cod_cargo": "G8B", "cargo": "Tripulante Gral. De Cubierta"}, {"id": 95, "rut": "9163349-3", "nombre": "GUZMAN MEDINA RAUL EDUARDO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "G3B", "cargo": "Panguero"}, {"id": 96, "rut": "11416056-3", "nombre": "RIVERA ROMERO JOSE HILARIO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "G3B", "cargo": "Panguero"}, {"id": 97, "rut": "15928211-2", "nombre": "VILLAGRA SEPULVEDA JOSE SANTOS", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "G3C", "cargo": "Panguero"}, {"id": 98, "rut": "7797940-9", "nombre": "ARREDONDO GUERRERO LUIS ENRIQUE", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "G4A", "cargo": "Tripulante Naves Especiales"}, {"id": 99, "rut": "9451463-0", "nombre": "TORRES JARA LUIS ALFONSO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "G4A", "cargo": "Tripulante Naves Especiales"}, {"id": 100, "rut": "11569855-9", "nombre": "REYES SANHUEZA PATRICIO EDUARDO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "G6C", "cargo": "Huachiman"}, {"id": 101, "rut": "9870151-6", "nombre": "BEROIZ CARRASCO ALDO ARIEL", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "G9A", "cargo": "Trabajador Muelle"}, {"id": 102, "rut": "19534469-8", "nombre": "MOLINA MUÑOZ SEBASTIAN ANTONIO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "N5D", "cargo": "Encargado Generador"}, {"id": 103, "rut": "14355658-1", "nombre": "RODRIGUEZ CONTRERAS ALEJANDRO ANDRES", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "N5D", "cargo": "Encargado Generador"}, {"id": 104, "rut": "8915722-6", "nombre": "PEREZ CASTILLO JOSE ARMANDO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P5D", "cargo": "Despachador"}, {"id": 105, "rut": "18266752-8", "nombre": "GONZALEZ MOENA HANS ALEJANDRO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P5D", "cargo": "Despachador"}, {"id": 106, "rut": "11985572-1", "nombre": "RIVAS PEZO BENEDICTO MANUEL", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P7A", "cargo": "Yomero"}, {"id": 107, "rut": "12323454-5", "nombre": "SANHUEZA VEGA NOLBERTO ALFONSO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P7A", "cargo": "Yomero"}, {"id": 108, "rut": "14271248-2", "nombre": "ESCOBAR OLAVE CARLOS GENARO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P7A", "cargo": "Yomero"}, {"id": 109, "rut": "16328429-4", "nombre": "TORRES ZUÑIGA LUIS MANUEL", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P7A", "cargo": "Yomero"}, {"id": 110, "rut": "10461391-8", "nombre": "ARROYO PALMA ENRIQUE ALFONSO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 111, "rut": "10511879-1", "nombre": "TORRES JARA ALBERTO EDUARDO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 112, "rut": "11984349-9", "nombre": "BASTIAS GARRIDO CRISTIAN MAURICIO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 113, "rut": "11984953-5", "nombre": "RIVAS VIVEROS JORGE CRISTIAN", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 114, "rut": "14374331-4", "nombre": "PLACENCIA PARRA OCTAVIO RODRIGO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 115, "rut": "14404385-5", "nombre": "CARRIL VILLALOBOS CARLOS HUMBERTIO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 116, "rut": "16008805-2", "nombre": "QUEVEDO CARRASCO ARMANDO ISMAEL", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 117, "rut": "16328481-2", "nombre": "RAMOS SEPULVEDA MICHAEL ANDRES", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 118, "rut": "10244872-3", "nombre": "AROS VALENZUELA LUIS ESTEBAN", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 119, "rut": "19811839-7", "nombre": "ARAVENA SANCHEZ EUGENIO RICARDO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 120, "rut": "20694589-3", "nombre": "GAETE GAETE LUIS FERNANDO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 121, "rut": "15647226-3", "nombre": "GOMEZ MONTES RODOLFO ALEXIS", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 122, "rut": "9551190-2", "nombre": "GONZALEZ STUARDO GUILLERMO FERNANDO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 123, "rut": "18137494-2", "nombre": "PINCHEIRA PINCHEIRA JORGE LEONILDO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 124, "rut": "15613415-5", "nombre": "CONSTANZO OLIVA JOSE ANTONIO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9D", "cargo": "Descargador"}, {"id": 125, "rut": "12380190-3", "nombre": "CONTRERAS MORALES MIGUEL ANGEL", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "R3A", "cargo": "Operador Generador"}, {"id": 126, "rut": "13136625-6", "nombre": "DUARTE RAIMILLA JUAN IGNACIO", "codigo": "31", "centro_costo": "SERV.DESCARGA THNO", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 127, "rut": "11903157-5", "nombre": "CONTRERAS CABRERA MITCHELL MARCELO", "codigo": "32", "centro_costo": "SERV.BAHIA LOTA", "cod_cargo": "F1E", "cargo": "Jefe de Turno"}, {"id": 128, "rut": "12919735-8", "nombre": "AREVALO FAUNDEZ ROSA MARIA", "codigo": "32", "centro_costo": "SERV.BAHIA LOTA", "cod_cargo": "F1E", "cargo": "Jefe de Turno"}, {"id": 129, "rut": "8984870-9", "nombre": "LUNA RUMINOT CRISTIAN ANDRES", "codigo": "32", "centro_costo": "SERV.BAHIA LOTA", "cod_cargo": "F1F", "cargo": "Jefe de Turno"}, {"id": 130, "rut": "8596573-5", "nombre": "RETAMALES RUIZ NELSON EDINSON", "codigo": "32", "centro_costo": "SERV.BAHIA LOTA", "cod_cargo": "F1F", "cargo": "Jefe de Turno"}, {"id": 131, "rut": "9207764-0", "nombre": "SANTIBAÑEZ ASKEN VICTOR RENE", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "G3C", "cargo": "Panguero"}, {"id": 132, "rut": "13513374-4", "nombre": "OLIVARES SANZANA MANUEL ANTONIO", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "G3C", "cargo": "Panguero"}, {"id": 133, "rut": "16157371-K", "nombre": "MELLA VALLE ROBIN MARCELO", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "G3C", "cargo": "Panguero"}, {"id": 134, "rut": "10461390-K", "nombre": "SANCHEZ PEREZ VICTOR MANUEL", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "G6C", "cargo": "Huachiman"}, {"id": 135, "rut": "9293601-5", "nombre": "BRAZ PARRA GUILLERMO ANTONIO", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "G6C", "cargo": "Huachiman"}, {"id": 136, "rut": "9872683-7", "nombre": "DELGADO GONZALEZ VOLTAIRE ENRIQUE", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "K1A", "cargo": "OPERARIO PONTON"}, {"id": 137, "rut": "11684039-1", "nombre": "REQUEROS PEÑA CARLOS EMILIO", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "K1A", "cargo": "OPERARIO PONTON"}, {"id": 138, "rut": "10890851-3", "nombre": "MORALES MUÑOZ CARLOS OCTAVIO", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P7B", "cargo": "Yomero"}, {"id": 139, "rut": "10907677-5", "nombre": "COLOMA BERMEDO JUAN CARLOS", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P7B", "cargo": "Yomero"}, {"id": 140, "rut": "13513417-1", "nombre": "SAAVEDRA SANCHEZ CRISTIAN MANUEL", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 141, "rut": "16817717-8", "nombre": "SUAZO ROA JUAN CARLOS", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P9B", "cargo": "Descargador"}, {"id": 142, "rut": "12700770-5", "nombre": "MUÑOZ HERMOSILLA JOSE ENRIQUE", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P9C", "cargo": "Descargador"}, {"id": 143, "rut": "12704219-5", "nombre": "DOMINGUEZ SANCHEZ MARIO ALBERTO", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P9C", "cargo": "Descargador"}, {"id": 144, "rut": "16596162-5", "nombre": "ASTUDILLO ROJAS JONATHAN JOSUE", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P9C", "cargo": "Descargador"}, {"id": 145, "rut": "17320839-1", "nombre": "SANHUEZA REYES LUIS RICARDO", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P9C", "cargo": "Descargador"}, {"id": 146, "rut": "12532238-7", "nombre": "DURAN NAVARRO CESAREO ULISES", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P9C", "cargo": "Descargador"}, {"id": 147, "rut": "17562168-7", "nombre": "PAREDES LAURIE SEBASTIAN IGNACIO", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "P9D", "cargo": "Descargador"}, {"id": 148, "rut": "18433405-4", "nombre": "CASTILLO CARRILLO ELIECER JEPTE", "codigo": "33", "centro_costo": "SERV.DESCARGA LOTA", "cod_cargo": "U4A", "cargo": "Ayudante Operador Ponton"}, {"id": 149, "rut": "10240776-8", "nombre": "ORELLANA CHAVEZ JOSE EDUARDO", "codigo": "36", "centro_costo": "MUELLE BLANCO", "cod_cargo": "P7A", "cargo": "Yomero"}, {"id": 150, "rut": "11352394-8", "nombre": "PARRA SAEZ PEDRO OSCAR", "codigo": "36", "centro_costo": "MUELLE BLANCO", "cod_cargo": "R4A", "cargo": "Operario Muelle Blanco"}, {"id": 151, "rut": "10013943-K", "nombre": "VALENZUELA MACAYA CARLOS FABIAN", "codigo": "36", "centro_costo": "MUELLE", "cod_cargo": "D2C", "cargo": "Piloto 1ero."}, {"id": 152, "rut": "15176628-5", "nombre": "ARREDONDO ALVAREZ VICTOR ELADIO", "codigo": "36", "centro_costo": "MUELLE BLANCO", "cod_cargo": "R3A", "cargo": "Operador Generador"}, {"id": 153, "rut": "5794827-2", "nombre": "FRANCO COLLANTE FELIX GUILLERMO", "codigo": "36", "centro_costo": "MUELLE BLANCO", "cod_cargo": "R4A", "cargo": "Operario Muelle Blanco"}, {"id": 154, "rut": "11212295-8", "nombre": "RIVERA GONZALEZ MARCELO RODRIGO", "codigo": "36", "centro_costo": "MUELLE BLANCO", "cod_cargo": "R4A", "cargo": "Operario Muelle Blanco"}, {"id": 155, "rut": "11984967-5", "nombre": "NEIRA IBARRA JUAN HERIBERTO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "F1N", "cargo": "Jefe de Turno"}, {"id": 156, "rut": "9133534-4", "nombre": "RUIZ ABURTO MOISES ELIAS", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "F1N", "cargo": "Jefe de Turno"}, {"id": 157, "rut": "8246499-9", "nombre": "CARTES ROA NELSON DEL CARMEN", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4A", "cargo": "Redero"}, {"id": 158, "rut": "14391776-2", "nombre": "MARILAO RIVAS RICARDO NEFTALI", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4A", "cargo": "Redero"}, {"id": 159, "rut": "7823570-5", "nombre": "RAVANAL URRIAGA JERARDO ADRIAN", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4A", "cargo": "Redero"}, {"id": 160, "rut": "16038731-9", "nombre": "SUAZO ULLOA ERIC OMAR", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4A", "cargo": "Redero"}, {"id": 161, "rut": "9916853-6", "nombre": "URRUTIA JARA VICTOR EDGARDO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4A", "cargo": "Redero"}, {"id": 162, "rut": "7728043-K", "nombre": "SANCHEZ SANDOVAL LUIS ALBERTO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4B", "cargo": "Redero"}, {"id": 163, "rut": "12067957-0", "nombre": "COFRE RAMIREZ MIGUEL ANGEL", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4B", "cargo": "Redero"}, {"id": 164, "rut": "9424801-9", "nombre": "BARRA NUÑEZ JAVIER BENITO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 165, "rut": "10875776-0", "nombre": "AGUAYO REYES TERESITA DEL CARMEN", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 166, "rut": "15648158-0", "nombre": "MUÑOZ LAGOS VICTOR MANUEL", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 167, "rut": "12382531-4", "nombre": "ORTIZ RAMIREZ DAVID REY", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 168, "rut": "9731965-0", "nombre": "NAVARRETE CUEVAS LUIS ARTURO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 169, "rut": "17842776-8", "nombre": "MORALES FIGUEROA OMAR MANUEL", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 170, "rut": "18070435-3", "nombre": "LUENGO LOPEZ LUIS CAMILO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 171, "rut": "22148313-8", "nombre": "ALARCON RIVERA NICOLAS IGNACIO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 172, "rut": "19835926-2", "nombre": "CARRILLO RODRIGUEZ PEDRO ESTEBAN", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 173, "rut": "19120579-0", "nombre": "IBACA GRANDON MIGUEL ALEXIS", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4C", "cargo": "Redero"}, {"id": 174, "rut": "18684079-8", "nombre": "TOLEDO ZUÑIGA JULIANO JOSE LUIS", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4D", "cargo": "Redero"}, {"id": 175, "rut": "18387204-4", "nombre": "SAAVEDRA JARA JOHAAN EDGARDO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4D", "cargo": "Redero"}, {"id": 176, "rut": "15676927-4", "nombre": "CONSTANZO PALMA MARCOS DIONISIO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "P4D", "cargo": "Redero"}, {"id": 177, "rut": "14272603-3", "nombre": "NAVARRETE PEÑAILILLO CHRISTIAN ALEJANDRO", "codigo": "41", "centro_costo": "SERVICIO REDES", "cod_cargo": "V11", "cargo": "Supervisor Redes"}, {"id": 178, "rut": "16225890-7", "nombre": "HIDALGO HIDALGO FREDY ALEJANDRO", "codigo": "", "centro_costo": "FINIQUITADO", "cod_cargo": "G5C", "cargo": "Tripulante Gral.de Maquina"}];
+
+    let records = [];
+    let modifiedIds = new Set();
+    let editingId = null;
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.records) && parsed.records.length > 0) {
+            records = parsed.records;
+            modifiedIds = new Set(parsed.modifiedIds || []);
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("No se pudo leer localStorage:", e);
+      }
+      records = JSON.parse(JSON.stringify(INITIAL_DATA));
+      modifiedIds = new Set();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          records: records,
+          modifiedIds: Array.from(modifiedIds)
+        }));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage:", e);
+      }
+      updateStats();
+    }
+
+    function scrollTableHorizontally(delta) {
+      const container = document.getElementById("tableScrollContainer");
+      if (container) {
+        container.scrollBy({ left: delta, behavior: "smooth" });
+      }
+    }
+
+    function populateFilters() {
+      const ccSelect = document.getElementById("ccFilter");
+      const cargoSelect = document.getElementById("cargoFilter");
+      const currentCC = ccSelect.value;
+      const currentCargo = cargoSelect.value;
+
+      const ccs = Array.from(new Set(records.map(r => r.centro_costo).filter(Boolean))).sort((a, b) => a.localeCompare(b, "es"));
+      const cargos = Array.from(new Set(records.map(r => r.cargo).filter(Boolean))).sort((a, b) => a.localeCompare(b, "es"));
+
+      ccSelect.innerHTML = '<option value="">Todos los Centros de Costo</option>' +
+        ccs.map(cc => `<option value="${escapeAttr(cc)}">${escapeHtml(cc)}</option>`).join("");
+      cargoSelect.innerHTML = '<option value="">Todos los Cargos</option>' +
+        cargos.map(cg => `<option value="${escapeAttr(cg)}">${escapeHtml(cg)}</option>`).join("");
+
+      ccSelect.value = ccs.includes(currentCC) ? currentCC : "";
+      cargoSelect.value = cargos.includes(currentCargo) ? currentCargo : "";
+    }
+
+    function getFilteredRecords() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cc = document.getElementById("ccFilter").value;
+      const cargo = document.getElementById("cargoFilter").value;
+
+      return records.filter(r => {
+        if (cc && r.centro_costo !== cc) return false;
+        if (cargo && r.cargo !== cargo) return false;
+        if (!q) return true;
+        return (
+          String(r.rut).toLowerCase().includes(q) ||
+          String(r.nombre).toLowerCase().includes(q) ||
+          String(r.codigo).toLowerCase().includes(q) ||
+          String(r.centro_costo).toLowerCase().includes(q) ||
+          String(r.cod_cargo).toLowerCase().includes(q) ||
+          String(r.cargo).toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      const emptyState = document.getElementById("emptyState");
+      const filtered = getFilteredRecords();
+
+      document.getElementById("filteredCountPill").textContent = `Mostrando: ${filtered.length}`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      tbody.innerHTML = filtered.map((r, idx) => {
+        const isEditing = editingId === r.id;
+        const isMod = modifiedIds.has(r.id);
+        const modDot = isMod ? '<span class="modified-dot" title="Registro editado"></span>' : '';
+
+        if (isEditing) {
+          return `
+            <tr class="editing-row" data-id="${r.id}">
+              <td>${idx + 1}</td>
+              <td><input type="text" class="cell-input" id="edit-rut-${r.id}" value="${escapeAttr(r.rut)}" /></td>
+              <td><input type="text" class="cell-input" style="min-width:240px;" id="edit-nombre-${r.id}" value="${escapeAttr(r.nombre)}" /></td>
+              <td><input type="text" class="cell-input" style="min-width:75px;" id="edit-codigo-${r.id}" value="${escapeAttr(r.codigo)}" /></td>
+              <td><input type="text" class="cell-input" style="min-width:170px;" id="edit-cc-${r.id}" value="${escapeAttr(r.centro_costo)}" /></td>
+              <td><input type="text" class="cell-input" style="min-width:85px;" id="edit-codcargo-${r.id}" value="${escapeAttr(r.cod_cargo)}" /></td>
+              <td><input type="text" class="cell-input" style="min-width:210px;" id="edit-cargo-${r.id}" value="${escapeAttr(r.cargo)}" /></td>
+              <td style="text-align:center;">
+                <button type="button" class="icon-btn save-btn" title="Guardar cambios" onclick="saveRow(${r.id})">✓</button>
+                <button type="button" class="icon-btn cancel-btn" title="Cancelar edición" onclick="cancelEdit()">✕</button>
+              </td>
+            </tr>
+          `;
+        }
+
+        return `
+          <tr data-id="${r.id}">
+            <td>${idx + 1}</td>
+            <td style="font-family: monospace; font-weight: 600;">${escapeHtml(r.rut)}${modDot}</td>
+            <td>${escapeHtml(r.nombre)}</td>
+            <td>${r.codigo ? `<span class="badge-code">${escapeHtml(r.codigo)}</span>` : '<span style="color:#94a3b8;">—</span>'}</td>
+            <td>${escapeHtml(r.centro_costo)}</td>
+            <td>${r.cod_cargo ? `<span class="badge-cargo-code">${escapeHtml(r.cod_cargo)}</span>` : '<span style="color:#94a3b8;">—</span>'}</td>
+            <td>${escapeHtml(r.cargo)}</td>
+            <td style="text-align:center;">
+              <button type="button" class="icon-btn" title="Editar fila" aria-label="Editar fila ${escapeAttr(r.nombre)}" onclick="startEdit(${r.id})">✏️</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function startEdit(id) {
+      editingId = id;
+      renderTable();
+      const firstInput = document.getElementById(`edit-rut-${id}`);
+      if (firstInput) firstInput.focus();
+      setStatus("Editando fila #" + id + " — presiona ✓ para guardar o ✕ para cancelar.");
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      renderTable();
+      setStatus("Edición cancelada.");
+    }
+
+    function saveRow(id) {
+      const idx = records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+
+      const updated = {
+        ...records[idx],
+        rut: document.getElementById(`edit-rut-${id}`).value.trim().toUpperCase(),
+        nombre: document.getElementById(`edit-nombre-${id}`).value.trim(),
+        codigo: document.getElementById(`edit-codigo-${id}`).value.trim(),
+        centro_costo: document.getElementById(`edit-cc-${id}`).value.trim(),
+        cod_cargo: document.getElementById(`edit-codcargo-${id}`).value.trim(),
+        cargo: document.getElementById(`edit-cargo-${id}`).value.trim()
+      };
+
+      records[idx] = updated;
+      modifiedIds.add(id);
+      editingId = null;
+      saveData();
+      populateFilters();
+      renderTable();
+      setStatus(`Guardado: ${updated.nombre} (${updated.rut})`);
+    }
+
+    function resetAllChanges() {
+      if (!confirm("¿Deseas restaurar todos los datos originales?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      editingId = null;
+      loadData();
+      populateFilters();
+      renderTable();
+      updateStats();
+      setStatus("Datos originales restaurados.");
+    }
+
+    function updateStats() {
+      const uniqueCC = new Set(records.map(r => r.centro_costo).filter(Boolean));
+      document.getElementById("totalCountPill").textContent = `Total dotación: ${records.length}`;
+      document.getElementById("ccCountPill").textContent = `Centros de costo: ${uniqueCC.size}`;
+      document.getElementById("modifiedCounter").textContent = `${modifiedIds.size} registros editados`;
+    }
+
+    function exportCSV() {
+      const headers = ["RUT", "NOMBRE", "COD_CC", "CENTRO_COSTO", "COD_CARGO", "CARGO"];
+      const lines = [headers.join(";")];
+      records.forEach(r => {
+        const row = [r.rut, r.nombre, r.codigo, r.centro_costo, r.cod_cargo, r.cargo]
+          .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        lines.push(row.join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Dotacion_Personal_Editada.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("CSV descargado correctamente.");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Dotacion_Personal_Editada.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("JSON descargado correctamente.");
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusMsg").textContent = msg;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("ccFilter").addEventListener("change", renderTable);
+    document.getElementById("cargoFilter").addEventListener("change", renderTable);
+
+    loadData();
+    populateFilters();
+    updateStats();
+    renderTable();
+  </script>
+</body>
+</html>

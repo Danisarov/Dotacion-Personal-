@@ -1,0 +1,8 @@
+{
+  "name": "Dotación Personal Flota",
+  "description": "Gestión de dotación de personal sincronizada con Google Sheets, diseñada para fondo blanco en Google Sites.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
