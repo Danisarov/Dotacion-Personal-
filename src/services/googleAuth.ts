@@ -1,15 +1,25 @@
-import { initializeApp, getApps } from 'firebase/app';
+import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
 import {
   getAuth,
   signInWithPopup,
   GoogleAuthProvider,
   onAuthStateChanged,
   User,
+  Auth,
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-export const auth = getAuth(app);
+let app: FirebaseApp | null = null;
+let auth: Auth | null = null;
+
+try {
+  app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+  auth = getAuth(app);
+} catch (err) {
+  console.warn('No se pudo inicializar Firebase Auth al cargar:', err);
+}
+
+export { auth };
 
 export const SCOPES = [
   'https://www.googleapis.com/auth/spreadsheets',
@@ -29,22 +39,39 @@ export const initAuth = (
   onAuthSuccess?: (user: User, token: string) => void,
   onAuthFailure?: (user: User | null) => void
 ) => {
-  return onAuthStateChanged(auth, async (user: User | null) => {
-    if (user) {
-      if (cachedAccessToken) {
-        onAuthSuccess?.(user, cachedAccessToken);
-      } else if (!isSigningIn) {
+  if (!auth) {
+    onAuthFailure?.(null);
+    return () => {};
+  }
+
+  try {
+    return onAuthStateChanged(auth, async (user: User | null) => {
+      if (user) {
+        if (cachedAccessToken) {
+          onAuthSuccess?.(user, cachedAccessToken);
+        } else if (!isSigningIn) {
+          cachedAccessToken = null;
+          onAuthFailure?.(user);
+        }
+      } else {
         cachedAccessToken = null;
-        onAuthFailure?.(user);
+        onAuthFailure?.(null);
       }
-    } else {
-      cachedAccessToken = null;
-      onAuthFailure?.(null);
-    }
-  });
+    });
+  } catch (err) {
+    console.warn('Error en listener de autenticación:', err);
+    onAuthFailure?.(null);
+    return () => {};
+  }
 };
 
 export const googleSignIn = async (): Promise<{ user: User; accessToken: string } | null> => {
+  if (!auth) {
+    throw new Error(
+      'La autenticación de Google no está disponible en este entorno. Verifica que las cookies y ventanas emergentes estén habilitadas.'
+    );
+  }
+
   try {
     isSigningIn = true;
     const result = await signInWithPopup(auth, provider);
@@ -69,6 +96,8 @@ export const clearAccessToken = () => {
 };
 
 export const logout = async () => {
-  await auth.signOut();
+  if (auth) {
+    await auth.signOut();
+  }
   cachedAccessToken = null;
 };
